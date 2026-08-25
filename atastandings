@@ -494,23 +494,27 @@ def add_cache_control_options(parser, averbose, conf):
         "-T",
         "--ignore-cache",
         "--ignore-cache-times",
+        "--no-ignore-cache",
+        "--no-ignore-cache-times",
         help=f"Do not timeout any existing cache of the web pages (default: {dflt}).",
-        action="store_true",
+        action=BooleanAction,
         default=dflt,
     )
     dflt = conf.get("use-web-standings-dates", False)
     grp_cache_time.add_argument(
         "-w",
         "--use-web-standings-dates",
+        "--no-use-web-standings-dates",
         help=f"Verify 'standings updated' date in the file against the web page (default: {dflt}).",
-        action="store_true",
+        action=BooleanAction,
         default=dflt,
     )
     dflt = conf.get("use-time-based-cache", False)
     grp_cache_time.add_argument(
         "--use-time-based-cache",
+        "--no-use-time-based-cache",
         help=f"Use a time-based 24-hour cache (default: {dflt}).",
-        action="store_true",
+        action=BooleanAction,
         default=dflt,
     )
 
@@ -2344,6 +2348,12 @@ def parse_options(averbose, conf):
         type=str,
         default=dflt,
     )
+    # add a hidden --no-password-key option to allow the config file to turn off the password-key option
+    grp_user.add_argument(
+        "--no-password-key",
+        help=argparse.SUPPRESS,
+        action="store_true",
+    )
     dflt = conf.get("cookie-file", os.getenv("COOKIE_FILE"))
     grp_user.add_argument(
         "--cookie-file",
@@ -2352,12 +2362,25 @@ def parse_options(averbose, conf):
         type=str,
         default=dflt,
     )
+    # add a hidden --no-cookies-file option to allow the config file to turn off the cookie-file option
+    grp_user.add_argument(
+        "--no-cookies-file",
+        help=argparse.SUPPRESS,
+        action="store_true",
+    )
+
     dflt = conf.get("cookie-key")
     grp_user.add_argument(
         "--cookie-key",
         help="Keyring service key for loading/saving ATA session cookies.",
         type=str,
         default=dflt,
+    )
+    # add a hidden --no-cookie-key option to allow the config file to turn off the cookie-key option
+    grp_user.add_argument(
+        "--no-cookie-key",
+        help=argparse.SUPPRESS,
+        action="store_true",
     )
 
     ################
@@ -2402,6 +2425,14 @@ def parse_options(averbose, conf):
     args.http_client = None
     args.cookie_jar = None
     args.current_standings_date_dir = ""
+
+    # implement the hidden --no-password-key, --no-cookies-file and --no-cookie-key options
+    if args.no_password_key:
+        args.password_key = None
+    if args.no_cookies_file:
+        args.cookies_file = None
+    if args.no_cookie_key:
+        args.cookie_key = None
 
     return (parser, args)
 
