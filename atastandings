@@ -2251,14 +2251,20 @@ def parse_options(averbose, conf):
     grp_output = parser.add_argument_group("Output Options")
     dflt = conf.get("by-person", False)
     grp_output.add_argument(
-        "-b", "--by-person", help=f"Print the standings by name (default: {dflt})", action="store_true", default=dflt
+        "-b",
+        "--by-person",
+        "--no-by-person",
+        help=f"Print the standings by name (default: {dflt})",
+        action=BooleanAction,
+        default=dflt,
     )
     dflt = conf.get("by-person-with-divisions", False)
     grp_output.add_argument(
         "-B",
         "--by-person-with-divisions",
+        "--no-by-person-with-divisions",
         help=f"Print the standings by name with divisions (default: {dflt})",
-        action="store_true",
+        action=BooleanAction,
         default=dflt,
     )
     dflt = conf.get("omit")
@@ -2283,8 +2289,9 @@ def parse_options(averbose, conf):
     grp_search.add_argument(
         "-l",
         "--list-division-codes",
+        "--no-list-division-codes",
         help=f"List the division codes instead of printing standings (default: {dflt})",
-        action="store_true",
+        action=BooleanAction,
         default=dflt,
     )
     grp_search.add_argument("-J", "--output-json", help=argparse.SUPPRESS, action="store_true")
@@ -2318,8 +2325,9 @@ def parse_options(averbose, conf):
     dflt = conf.get("keep-processing", False)
     grp_conn.add_argument(
         "--keep-processing",
+        "--no-keep-processing",
         help="Keep processing even if a connection fails.",
-        action="store_true",
+        action=BooleanAction,
         default=dflt,
     )
 
@@ -2362,8 +2370,9 @@ def parse_options(averbose, conf):
         type=str,
         default=dflt,
     )
-    # add a hidden --no-cookies-file option to allow the config file to turn off the cookie-file option
+    # add a hidden --no-cookie-file option to allow the config file to turn off the cookie-file option
     grp_user.add_argument(
+        "--no-cookie-file",
         "--no-cookies-file",
         help=argparse.SUPPRESS,
         action="store_true",
@@ -2401,6 +2410,11 @@ def parse_options(averbose, conf):
         action="count",
         default=dflt,
     )
+    grp_other.add_argument(
+        "--no-verbose",
+        help="Disable verbose output.",
+        action="store_true",
+    )
     dflt = conf.get("dots", False)
     grp_other.add_argument(
         "--dots",
@@ -2426,13 +2440,15 @@ def parse_options(averbose, conf):
     args.cookie_jar = None
     args.current_standings_date_dir = ""
 
-    # implement the hidden --no-password-key, --no-cookies-file and --no-cookie-key options
+    # implement the hidden --no-password-key, --no-cookie-file and --no-cookie-key options
     if args.no_password_key:
         args.password_key = None
-    if args.no_cookies_file:
-        args.cookies_file = None
+    if args.no_cookie_file:
+        args.cookie_file = None
     if args.no_cookie_key:
         args.cookie_key = None
+    if args.no_verbose:
+        args.verbose = 0
 
     return (parser, args)
 
