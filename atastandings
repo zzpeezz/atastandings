@@ -1202,7 +1202,7 @@ def get_info(args, code, region, url, border, url_type):  # pylint: disable=too-
         elif re.match(r"\s*[a-zA-Z]", l):
             if curinfo:
                 curinfo["other_header"].append(l)
-        elif re.match(r"\s*[0-9]+ .*" + args.search, l, flags=re.IGNORECASE):
+        elif re.match(r"\s*[0-9]+ .*", l):
             if curinfo:
                 place_info = l.split("|")
                 curinfo["places"].append(
